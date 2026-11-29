@@ -4,4 +4,5 @@ site_name: Oh My Pi for Porelo
 docs_dir: doc
 nav:
     - Oh My Pi: index.md
+    - In detail: details.md
     - Decisions: decisions.md
