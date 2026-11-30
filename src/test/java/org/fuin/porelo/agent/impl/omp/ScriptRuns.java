@@ -7,22 +7,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Takes a step's script out of a workflow and runs it with bash, so a test proves what the step
- * does rather than that its text is there.
+ * Runs a script with bash as the runner does, so a test proves what the script does rather than
+ * that its text is there.
  */
-final class WorkflowSteps {
+final class ScriptRuns {
 
     /** Long enough for any step script run against stubs, short enough to fail a hang quickly. */
     static final Duration LIMIT = Duration.ofSeconds(30);
 
-    private WorkflowSteps() {
+    private ScriptRuns() {
         throw new UnsupportedOperationException("Utility class");
     }
 
@@ -37,8 +35,7 @@ final class WorkflowSteps {
     /**
      * Returns the environment a test's process starts with: the caller's, minus the git
      * configuration it passes through variables, then the test's own. A Porelo task passes its
-     * gate's credential that way, which a test would otherwise read as a header the workflow
-     * leaked.
+     * gate's credential that way, which a test would otherwise read as a header the script leaked.
      *
      * @param caller The environment of the process that runs the test.
      * @param own The test's own variables, which win.
@@ -55,47 +52,6 @@ final class WorkflowSteps {
                                         || name.startsWith("GIT_CONFIG_KEY_")
                                         || name.startsWith("GIT_CONFIG_VALUE_"));
         result.putAll(own);
-        return result;
-    }
-
-    /**
-     * Returns the run block of each step with the given name, its indentation removed.
-     *
-     * @param workflow File name under {@code .github/workflows}.
-     * @param name The step's {@code name:}.
-     * @return One script per step of that name, in the order of the file.
-     * @throws IOException The workflow cannot be read.
-     */
-    static List<String> scripts(final String workflow, final String name) throws IOException {
-        final List<String> lines =
-                Files.readAllLines(
-                        RepositoryDocuments.root().resolve(".github/workflows").resolve(workflow));
-        final List<String> result = new ArrayList<>();
-        for (int i = 0; i < lines.size(); i++) {
-            if (!lines.get(i).strip().equals("- name: " + name)) {
-                continue;
-            }
-            int j = i + 1;
-            while (!lines.get(j).strip().equals("run: |")) {
-                j++;
-            }
-            final int key = indentOf(lines.get(j));
-            final StringBuilder script = new StringBuilder();
-            int body = -1;
-            for (int k = j + 1;
-                    k < lines.size() && (lines.get(k).isBlank() || indentOf(lines.get(k)) > key);
-                    k++) {
-                if (lines.get(k).isBlank()) {
-                    script.append('\n');
-                    continue;
-                }
-                if (body < 0) {
-                    body = indentOf(lines.get(k));
-                }
-                script.append(lines.get(k).substring(body)).append('\n');
-            }
-            result.add(script.toString());
-        }
         return result;
     }
 
@@ -138,9 +94,5 @@ final class WorkflowSteps {
         final String output = Files.readString(log, StandardCharsets.UTF_8);
         assertThat(ended).as("the step ends within %s; it wrote:%n%s", limit, output).isTrue();
         return new Run(process.exitValue(), output);
-    }
-
-    private static int indentOf(final String line) {
-        return line.length() - line.stripLeading().length();
     }
 }
