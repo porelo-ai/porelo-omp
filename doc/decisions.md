@@ -60,14 +60,16 @@ identical under a different name and is exactly where a collision would hide.
 ## Installed beside Pi, nothing is shared but two variables
 
 Oh My Pi and Pi are near-identical trees under different names, which is where a collision would hide.
+Porelo finds their host adapters at `/usr/libexec/porelo/adapters/omp/adapter` and
+`/usr/libexec/porelo/adapters/pi/adapter`, using each adapter's describe.
+
 Measured on Ubuntu 26.04 with both packages installed:
 
 | | `porelo-agent-omp` | `porelo-agent-pi` |
 |---|---|---|
 | agent name | `omp` | `pi` |
 | binary in the container | `omp` | `pi` |
-| adapter on the host | `…/agents/porelo-agent-omp` | `…/agents/porelo-agent-pi` |
-| what the package installs elsewhere | `/usr/share/porelo/sbom/porelo-agent-omp.cdx.json` | `/usr/share/porelo/agents/pi/pi-tree.tar.gz` |
+| what the package installs elsewhere | `/usr/share/porelo/sbom/porelo-agent-omp.cdx.json` | `/usr/libexec/porelo/adapters/pi/pi-tree.tar.gz` |
 | where the tool lands in the image | `/usr/local/bin/omp`, root's | `/opt/pi`, `/opt/node`, `/usr/local/bin/pi` |
 | file Porelo writes into the container | `.omp/agent/models.yml` in the agent's home | `.pi/agent/extensions/porelo-route.ts` in the agent's home |
 

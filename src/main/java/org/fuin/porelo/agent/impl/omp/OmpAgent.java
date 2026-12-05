@@ -137,7 +137,7 @@ public final class OmpAgent extends YamlAgent {
     }
 
     /**
-     * Entry point of the {@code porelo-agent-omp} binary.
+     * Entry point of the {@code adapter} binary.
      *
      * @param args Command line arguments.
      */

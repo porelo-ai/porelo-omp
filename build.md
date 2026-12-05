@@ -22,6 +22,10 @@ porelo-agent-omp_0.5.5~snapshot.0_amd64.deb     6.2 MB
 porelo-agent-omp-0.5.5~snapshot.0-1.x86_64.rpm  6.2 MB
 ```
 
+Both packages install the executable as `/usr/libexec/porelo/adapters/omp/adapter`;
+Porelo finds it by its describe. An account-local copy at
+`$XDG_DATA_HOME/porelo/adapters/omp/adapter` shadows the packaged one.
+
 Measured on one machine: 2 s for the unit build, 25 s with the native image and
 both packages. **No container runtime is needed to build this** — the tool is not
 carried in the package, so there is no tree to assemble. That is the whole

@@ -31,6 +31,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Changed
 
+- The adapter installs as `/usr/libexec/porelo/adapters/omp/adapter`, found by Porelo by its describe.
 - Oh My Pi describes its agent service under the Agent contract, version 7, naming every function it answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only supported functions and lends only credentials the adapter accepts.
 - Both packages depend, beside `porelo`, on `porelo-agent-protocol` 7, the Agent contract version this adapter describes: Porelo refuses a contract version it does not speak, older or newer.
 - Reading Oh My Pi's sign-in database waits for a lock its running Oh My Pi holds one second times the `machines` factor of the limits Porelo passes with `--limits`, when finding sign-ins and when taking one, so a slow machine does not hide a sign-in.

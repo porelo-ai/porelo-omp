@@ -16,9 +16,8 @@ Depends: porelo, porelo-agent-protocol (= [[agent.protocol.version]]), libc6 (>=
 # person can choose. The name is Porelo's.
 Provides: porelo-agent
 Description: [[description]] [[agent.cli.version]]
- Installs into /usr/libexec/porelo/agents, where the porelo binary looks for
- agents. Nothing needs to be registered: porelo scans that directory and asks
- whatever it finds to describe itself, so installing this package is enough.
+ Installs as /usr/libexec/porelo/adapters/omp/adapter, found by Porelo by its
+ describe. Nothing needs to be registered.
  .
  Oh My Pi is https://github.com/can1357/oh-my-pi, invoked as "omp". It is not
  the Pi that porelo-agent-pi carries, which is https://github.com/earendil-works/pi
