@@ -19,14 +19,14 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Whether the native binary reads Oh My Pi's database.
  *
- * <p>The reader loads SQLite as a JNI library at run time, which {@link NativeLinkageCheck} cannot
- * see in the binary's {@code NEEDED}; only the binary itself shows that it loads and reads. So this
- * starts it as Porelo does, on a socket, and asks it what the unit tests ask the classes: what it
- * finds, and the credential an import takes, from a database written as Oh My Pi 18.18.1 writes
- * one, its connection still open.
+ * <p>The reader loads SQLite as a JNI library at run time, which porelo-release's {@code
+ * check-linkage} cannot see in the binary's {@code NEEDED}; only the binary itself shows that it
+ * loads and reads. So this starts it as Porelo does, on a socket, and asks it what the unit tests
+ * ask the classes: what it finds, and the credential an import takes, from a database written as Oh
+ * My Pi 18.18.1 writes one, its connection still open.
  *
  * <p>Not a unit test: the binary exists only after native-image. The {@code dist} profile runs this
- * class through failsafe, by name, beside {@link NativeLinkageCheck}.
+ * class through failsafe, by name, beside {@link NativeCpuCheck}.
  */
 class NativeDatabaseCheck {
 
