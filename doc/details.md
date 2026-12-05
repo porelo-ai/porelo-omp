@@ -24,6 +24,13 @@ adapter describes: Porelo refuses a contract version it does not speak, older or
 - **Withdrawing it:** on GitHub under Settings → Applications → Authorized OAuth Apps.
 - **Oh My Pi's other `/login` services are not brokered.**
 
+## Importing a sign-in
+
+- **`porelo vault import omp --provider <provider>` copies what Oh My Pi holds for one provider** as that
+  provider's record: `api-key`, `oauth` for Anthropic, `access-token` for GitHub Copilot, a sign-in with its end.
+- **Porelo never renews an import:** the copy shares its refresh token with Oh My Pi's own sign-in, which a
+  renewal would end, so the record keeps neither that token nor the renewal client. Import again once it ends.
+
 ## Models
 
 - **`z-ai/glm-4.6` cannot send a message with Oh My Pi:** the JSON a `write` call carries arrives cut off at

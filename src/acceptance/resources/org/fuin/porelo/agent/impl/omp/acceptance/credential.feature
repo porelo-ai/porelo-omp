@@ -153,3 +153,59 @@ Feature: A task authenticates without ever holding the credential
         Then its output contains "/run/porelo/mail/inbox/new"
         When a script runs "porelo project remove mailbox --force"
         Then it exits zero
+
+    @slow
+    Scenario: what Oh My Pi holds is imported as each provider's record, kept without what renews it, and a task answers with it
+        # Porelo never renews an import: the copy shares its refresh token with Oh My Pi's own sign-in, which a renewal
+        # would end, so the record keeps neither that token nor the renewal client. The OpenRouter key is the real one,
+        # so a task proves the imported record is lent; the Anthropic sign-in is a stand-in that reaches no provider.
+        Given a vault of this scenario's own, unlocked with the passphrase "scenario-vault-passphrase"
+        And a project called "imported" of class "guarded" with a file in it
+        When a script runs:
+            """
+            mkdir -p "$PORELO_VAULT.omp-import"
+            cat > "$PORELO_VAULT.omp-import/write.py" <<'PY'
+            import json, os, pathlib, sqlite3, sys
+            path = pathlib.Path(sys.argv[1]) / "agent.db"
+            db = sqlite3.connect(path)
+            db.executescript('''
+            CREATE TABLE auth_credentials (id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL,
+                credential_type TEXT NOT NULL, data TEXT NOT NULL, disabled_cause TEXT DEFAULT NULL,
+                identity_key TEXT DEFAULT NULL,
+                created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),
+                updated_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)));
+            CREATE TABLE auth_schema_version (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL);
+            INSERT INTO auth_schema_version(id, version) VALUES (1, 8);
+            ''')
+            rows = [("openrouter", "api_key", {"key": sys.stdin.read().strip()}),
+                    ("anthropic", "oauth", {"access": "stand-in-access-token", "refresh": "stand-in-refresh-token",
+                                            "expires": 4102444800000})]
+            db.executemany("INSERT INTO auth_credentials(provider, credential_type, data) VALUES (?, ?, ?)",
+                           [(p, t, json.dumps(d)) for p, t, d in rows])
+            db.commit()
+            db.close()
+            PY
+            """
+        And a script runs "umask 077; trap 'rm -r \"$PORELO_VAULT.omp-import\"' EXIT; python3 \"$PORELO_VAULT.omp-import/write.py\" \"$PORELO_VAULT.omp-import\" && porelo vault import omp --config-dir \"$PORELO_VAULT.omp-import\" --provider openrouter && porelo vault import omp --config-dir \"$PORELO_VAULT.omp-import\" --provider anthropic" with the value of "PORELO_E2E_OPENROUTER_API_KEY" on standard input
+        Then it exits zero
+        And its output has a line matching "imported +openrouter \(api-key, [0-9]+ characters\).*"
+        And its output has a line matching "imported +anthropic \(oauth, [0-9]+ characters\).*"
+        And its output does not contain the value of "PORELO_E2E_OPENROUTER_API_KEY"
+        When a script runs "test ! -e \"$PORELO_VAULT.omp-import\" && porelo credentials list"
+        Then its output has a line matching "openrouter-api-key .* at openrouter .*\(api-key\).*"
+        And its output has a line matching "anthropic-oauth .* at anthropic .*\(oauth\).*"
+        And its output does not contain the value of "PORELO_E2E_OPENROUTER_API_KEY"
+        And its output does not contain "stand-in-access-token"
+        And its output does not contain "stand-in-refresh-token"
+        And its output does not contain "api.anthropic.com/v1/oauth"
+        And its output does not contain "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
+        When a task is started in "imported" for the "omp" agent and left running
+        And the task's container runs:
+            """
+            timeout 240 omp --print --mode json --model "${PORELO_E2E_MODEL}" "Reply with exactly the word PORELOLIVE and nothing else."
+            """
+        Then its output contains "PORELOLIVE"
+        And the task's container environment does not contain the value of "PORELO_E2E_OPENROUTER_API_KEY"
+        And the task's broker saw a request
+        When a script runs "porelo project remove imported --force"
+        Then it exits zero
