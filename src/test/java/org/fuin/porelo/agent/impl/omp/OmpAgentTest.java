@@ -8,6 +8,7 @@ import org.fuin.porelo.agent.api.Agent;
 import org.fuin.porelo.agent.api.AgentGrant;
 import org.fuin.porelo.agent.api.AgentRegistry;
 import org.fuin.porelo.agent.api.RunRequest;
+import org.fuin.porelo.agent.support.PiFamilyJsonFormatter;
 import org.junit.jupiter.api.Test;
 
 /** Tests for the Oh My Pi agent module. */
@@ -214,6 +215,20 @@ class OmpAgentTest {
                                 .format(
                                         "{\"type\":\"agent_end\",\"messages\":[{\"role\":\"assistant\",\"content\":[],\"stopReason\":\"stop\"}]}"))
                 .isEqualTo("-- done, 1 turn");
+    }
+
+    @Test
+    void silencesTheCostEventsOnlyOmpSends() {
+
+        // The family's formatter tests live with it in the agent support library; what is omp's own
+        // is
+        // the event it adds to the silent ones. One that carries an error field would show
+        // otherwise.
+        final String cost = "{\"type\":\"advisor_cost_changed\",\"error\":\"marker\"}";
+        assertThat(new PiFamilyJsonFormatter().format(cost))
+                .as("the family's formatter alone shows it")
+                .isNotNull();
+        assertThat(agent.logFormatter().format(cost)).as("omp's formatter leaves it out").isNull();
     }
 
     private static int indexOf(List<String> lines, String text) {

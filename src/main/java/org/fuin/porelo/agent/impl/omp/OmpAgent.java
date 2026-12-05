@@ -14,6 +14,7 @@ import org.fuin.porelo.agent.api.LogFormatter;
 import org.fuin.porelo.agent.api.RunRequest;
 import org.fuin.porelo.agent.api.ToolEvent;
 import org.fuin.porelo.agent.api.YamlAgent;
+import org.fuin.porelo.agent.support.PiFamilyJsonFormatter;
 import org.fuin.porelo.wire.LimitFactors;
 import org.fuin.porelo.wire.adapter.AdapterDescription;
 import org.jspecify.annotations.Nullable;
@@ -117,12 +118,12 @@ public final class OmpAgent extends YamlAgent {
 
     @Override
     public LogFormatter logFormatter() {
-        return new OmpJsonFormatter();
+        return new PiFamilyJsonFormatter(List.of("advisor_cost_changed"));
     }
 
     @Override
     public @Nullable AgentEnd ended(String line) {
-        return OmpJsonFormatter.ended(line);
+        return PiFamilyJsonFormatter.ended(line);
     }
 
     /**
