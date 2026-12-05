@@ -1,15 +1,21 @@
 package org.fuin.porelo.agent.impl.omp;
 
 import java.util.List;
+import org.fuin.porelo.agent.api.AgentContracts;
 import org.fuin.porelo.agent.api.AgentEnd;
 import org.fuin.porelo.agent.api.AgentMain;
 import org.fuin.porelo.agent.api.ContainerSetup;
 import org.fuin.porelo.agent.api.CredentialExtractor;
 import org.fuin.porelo.agent.api.Finder;
+import org.fuin.porelo.agent.api.HeadlessCommandBuilder;
+import org.fuin.porelo.agent.api.HeadlessFlags;
+import org.fuin.porelo.agent.api.ImageLayer;
 import org.fuin.porelo.agent.api.LogFormatter;
+import org.fuin.porelo.agent.api.RunRequest;
 import org.fuin.porelo.agent.api.ToolEvent;
 import org.fuin.porelo.agent.api.YamlAgent;
 import org.fuin.porelo.wire.LimitFactors;
+import org.fuin.porelo.wire.adapter.AdapterDescription;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  * <p>The endpoint and the token go into the models file omp reads at start-up, because it has no
  * variable for either; its JSON events provide readable lines and tool calls; and what it finds of
  * itself on the host, and the sign-in an import takes, are read from its database. Everything else
- * is {@code omp.yaml}.
+ * is {@code omp.yaml}. Its describe names every function this class answers; a function not named
+ * there is never called by Porelo.
  */
 public final class OmpAgent extends YamlAgent {
 
@@ -32,6 +39,48 @@ public final class OmpAgent extends YamlAgent {
     private OmpAgent(LimitFactors limits) {
         super("omp");
         this.limits = limits;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public AdapterDescription describe() {
+        return AdapterDescription.of(
+                "omp",
+                List.of(),
+                AdapterDescription.Service.of(
+                        AgentContracts.AGENT,
+                        List.of(
+                                OmpCredentialExtractor.API_KEY,
+                                OmpCredentialExtractor.OAUTH,
+                                OmpCredentialExtractor.ACCESS_TOKEN),
+                        "definition",
+                        "build-command",
+                        "extract-credential",
+                        "find",
+                        "container-setup",
+                        "format-log",
+                        "ended",
+                        "tool-events",
+                        "image-layer",
+                        "headless"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<String> headlessCommand(RunRequest request) {
+        return HeadlessCommandBuilder.build(definition(), request);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public ImageLayer imageLayer() {
+        return definition().imageLayer();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public HeadlessFlags headless() {
+        return definition().headless();
     }
 
     /** {@inheritDoc} */

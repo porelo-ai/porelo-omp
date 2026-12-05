@@ -1,5 +1,19 @@
 # Oh My Pi for Porelo in detail
 
+## What the agent describes
+
+Oh My Pi describes its agent service under the Agent contract, version 7, naming every function it
+answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only
+supported functions and lends only credentials the adapter accepts.
+
+The functions are `definition`, `build-command`, `extract-credential`, `find`, `container-setup`,
+`format-log`, `ended`, `tool-events`, `image-layer` and `headless`. The definition is read through
+`definition`; the describe names the adapter, its services, their contract versions, credential kinds
+and functions.
+
+Both packages depend, beside `porelo`, on `porelo-agent-protocol` 7, the Agent contract version this
+adapter describes: Porelo refuses a contract version it does not speak, older or newer.
+
 ## The GitHub Copilot grant
 
 - **Whose app you grant:** the one Oh My Pi itself signs in with on github.com, `Ov23li8tweQw6odWQebz`,
