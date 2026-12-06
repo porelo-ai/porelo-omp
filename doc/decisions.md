@@ -31,6 +31,7 @@ what it may do in a task, how it is built and updated, and the risks accepted on
 | The build | [A release is built from releases only](#a-release-is-built-from-releases-only) - on a tag no snapshot repository, Central's, the forge's or the upstream one, and a tag on a Porelo snapshot refused by the step itself |
 | The build | [Accepted risk: a forge's snapshot can lose to the upstream's](#accepted-risk-a-forges-snapshot-can-lose-to-the-upstreams) - the newer timestamp wins for one version; nothing here builds against a snapshot it publishes |
 | The build | [Actions run from a commit, and Dependabot moves them](#actions-run-from-a-commit-and-dependabot-moves-them) - every `uses:` at a commit, `check-actions` refuses the rest, GraalVM by Porelo's pin |
+| The build | [An acceptance leg rides out Central's rate limit](#an-acceptance-leg-rides-out-centrals-rate-limit) - the suite comes from the build job's cache, a leg asks nothing anew, and a 429 is retried eight times |
 | The build | [NullAway comes from `porelo-parent`](#nullaway-comes-from-porelo-parent) - one compiler configuration for every repository; `.mvn/jvm.config` stays here |
 | The build | [The changelog is written by hand, and nothing enforces it](#the-changelog-is-written-by-hand-and-nothing-enforces-it) - requiring an entry belongs to Porelo's changelog check, on logchange |
 | Risk | [Accepted risk: the release binary and its digest share one trust root](#accepted-risk-the-release-binary-and-its-digest-share-one-trust-root) - nothing independent to verify the download against, and why that stays |
@@ -476,6 +477,27 @@ whose messages might stand in the same stream after the last reply.
 
 **What would change it:** a release that moves the parts, or one of the runs not seen ending
 otherwise than this says.
+
+## An acceptance leg rides out Central's rate limit
+
+**A leg failed on HTTP 429 from Maven Central** while its Cucumber half, run by Maven on the runner,
+fetched the suite's dependencies. Three things answer it:
+
+- **The build job resolves the suite** (`-Pacceptance`, Failsafe loaded, no test run) before it saves
+  the Maven cache that both legs restore, so each artifact is fetched once per run, not once per leg.
+- **A leg runs Maven without `-U`.** The build job of the same run asked for everything anew; a leg
+  asking again would send the metadata of every version range the suite's dependencies declare, such
+  as the range in a BouncyCastle pom, to Central once more.
+- **A 429 is retried eight times**, `aether.connector.http.retryHandler.count=8` in `.mvn/jvm.config`.
+  Measured on Maven 3.9.15 (resolver 1.9.27) against a stand-in repository answering 429: by default the
+  resolver retries a 429 three times, waiting 5, 10 and 15 seconds, and fails on the fourth; a
+  `Retry-After` of one second was waited instead; with the count at 8, read from `.mvn/jvm.config`,
+  five 429s in a row passed after waits of 5 to 25 seconds. Computed from that 5-second step, eight
+  retries wait up to 180 seconds for one request, and an artifact and its checksum are two requests.
+
+**What it costs:** the count holds for every Maven call of the repository, local and CI, not only a
+leg's. A request Central refuses for longer than three minutes still fails the build, now after a wait
+instead of at once. How a long `Retry-After` is bounded was not measured.
 
 ## NullAway comes from `porelo-parent`
 
