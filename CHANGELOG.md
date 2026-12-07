@@ -12,6 +12,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Added
 
+- The adapter reads its task's usage from the provider's answers Porelo's broker saw, with porelo-agent-wire, and declares which requests generate, so Porelo itself reads no provider's format.
 - A finished unattended run answers its last reply, `session.waiting.last_message`: the text parts of the
   last assistant `message_end`, never its reasoning or a tool's output; a run without a reply answers nothing.
 - The definition says how an attended session takes an opening text, `session.opening_flag: ""`, so Porelo

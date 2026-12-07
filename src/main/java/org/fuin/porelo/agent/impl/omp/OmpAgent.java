@@ -4,6 +4,7 @@ import java.util.List;
 import org.fuin.porelo.agent.api.AgentContracts;
 import org.fuin.porelo.agent.api.AgentEnd;
 import org.fuin.porelo.agent.api.AgentMain;
+import org.fuin.porelo.agent.api.AnswerUsage;
 import org.fuin.porelo.agent.api.ContainerSetup;
 import org.fuin.porelo.agent.api.CredentialExtractor;
 import org.fuin.porelo.agent.api.Finder;
@@ -15,6 +16,7 @@ import org.fuin.porelo.agent.api.RunRequest;
 import org.fuin.porelo.agent.api.ToolEvent;
 import org.fuin.porelo.agent.api.YamlAgent;
 import org.fuin.porelo.agent.support.PiFamilyJsonFormatter;
+import org.fuin.porelo.agent.wire.UsageReaders;
 import org.fuin.porelo.wire.LimitFactors;
 import org.fuin.porelo.wire.adapter.AdapterDescription;
 import org.jspecify.annotations.Nullable;
@@ -24,9 +26,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The endpoint and the token go into the models file omp reads at start-up, because it has no
  * variable for either; its JSON events provide readable lines and tool calls; and what it finds of
- * itself on the host, and the sign-in an import takes, are read from its database. Everything else
- * is {@code omp.yaml}. Its describe names every function this class answers; a function not named
- * there is never called by Porelo.
+ * itself on the host, and the sign-in an import takes, are read from its database. The usage of a
+ * run is read from the provider's answers its proxy saw. Everything else is {@code omp.yaml}. Its
+ * describe names every function this class answers; a function not named there is never called by
+ * Porelo.
  */
 public final class OmpAgent extends YamlAgent {
 
@@ -38,7 +41,7 @@ public final class OmpAgent extends YamlAgent {
     }
 
     private OmpAgent(LimitFactors limits) {
-        super("omp");
+        super("omp", UsageReaders.declaration());
         this.limits = limits;
     }
 
@@ -63,13 +66,21 @@ public final class OmpAgent extends YamlAgent {
                         "ended",
                         "tool-events",
                         "image-layer",
-                        "headless"));
+                        "headless",
+                        "read-usage"));
     }
 
     /** {@inheritDoc} */
     @Override
     public List<String> headlessCommand(RunRequest request) {
         return HeadlessCommandBuilder.build(definition(), request);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public @Nullable AnswerUsage readUsage(
+            String target, String request, boolean stream, List<String> events) {
+        return UsageReaders.read(target, request, stream, events);
     }
 
     /** {@inheritDoc} */

@@ -7,7 +7,7 @@ answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), 
 supported functions and lends only credentials the adapter accepts.
 
 The functions are `definition`, `build-command`, `extract-credential`, `find`, `container-setup`,
-`format-log`, `ended`, `tool-events`, `image-layer` and `headless`. The definition is read through
+`format-log`, `ended`, `tool-events`, `image-layer`, `headless` and `read-usage`. The definition is read through
 `definition`; the describe names the adapter, its services, their contract versions, credential kinds
 and functions.
 
@@ -67,6 +67,16 @@ adapter describes: Porelo refuses a contract version it does not speak, older or
   manager.
 - **`omp setup python --check`** in the task says "Python execution is ready".
 - **A project whose own image lacks it** gets Oh My Pi's notice at start, and eval runs JavaScript only.
+
+## The task's usage
+
+Porelo's broker sees every request the task sends its provider and every answer, and counts what each answer
+reports, with the model and the tools called. It reads no provider's format itself. The adapter declares which
+requests generate, and reads each answer with `read-usage`, from what the broker saw, never from the agent's own
+output. Oh My Pi speaks Responses, and Chat Completions, Messages or Gemini's generateContent where its
+provider takes no other. Messages report input, cache reads and writes, and output, with no reasoning count; the other three report input, cache reads,
+output and reasoning, with no cache writes.
+`porelo task status <task>` shows the sums.
 
 ## The broker's log
 
