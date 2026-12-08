@@ -32,6 +32,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Changed
 
+- Both packages depend on Porelo 0.5.1~snapshot.651 or later, the first that asks the adapter for the task's usage and reads no provider's format itself, so the package manager refuses an older Porelo.
 - The adapter installs as `/usr/libexec/porelo/adapters/omp/adapter`, found by Porelo by its describe.
 - Oh My Pi describes its agent service under the Agent contract, version 7, naming every function it answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only supported functions and lends only credentials the adapter accepts.
 - Both packages depend, beside `porelo`, on `porelo-agent-protocol` 7, the Agent contract version this adapter describes: Porelo refuses a contract version it does not speak, older or newer.
