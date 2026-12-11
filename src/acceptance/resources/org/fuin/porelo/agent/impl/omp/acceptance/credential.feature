@@ -19,15 +19,14 @@ Feature: A task authenticates without ever holding the credential
         # and locked again: what is measured is the unlock a person does every day.
         Given a terminal on the machine
         When I run "export PORELO_VAULT=$(mktemp -d)/vault.bin"
-        And I run "porelo vault init"
+        And I run "porelo vault init; echo porelo-exit-$?"
         Then the terminal shows "New vault passphrase:"
         When I type "porelo-acceptance-passphrase"
         Then the terminal shows "New vault passphrase again:"
         When I type "porelo-acceptance-passphrase"
-        Then the terminal shows "created "
-        When I run "porelo vault unlock --forget"
-        # Not "locked" alone: everything seen so far is searched, and the init's "unlocked" contains it.
-        Then the terminal shows "locked    use"
+        Then the terminal shows "porelo-exit-0"
+        When I run "porelo vault unlock --forget; porelo vault status; echo porelo-vault-status-$?"
+        Then the terminal shows "porelo-vault-status-3"
         When I run "porelo vault unlock"
         Then the terminal shows "Vault passphrase:"
         When I type "porelo-acceptance-passphrase"
@@ -39,13 +38,13 @@ Feature: A task authenticates without ever holding the credential
     Scenario: a person stores the key, and it is echoed nowhere
         Given a vault of this scenario's own, unlocked with the passphrase "scenario-vault-passphrase"
         And a terminal on the machine
-        When I run "porelo vault put openrouter --type api-key"
+        When I run "porelo vault put openrouter --type api-key; echo porelo-exit-$?"
         Then the terminal shows "Value for 'openrouter'"
         When I type the value of "PORELO_E2E_OPENROUTER_API_KEY"
-        Then the terminal shows "stored"
+        Then the terminal shows "porelo-exit-0"
         And the terminal does not show the value of "PORELO_E2E_OPENROUTER_API_KEY"
-        When I run "porelo vault list"
-        Then the terminal shows "openrouter"
+        When I run "porelo vault list --json | python3 -c 'import json, sys; [print(\"vault-entry\", e[\"name\"]) for e in json.load(sys.stdin)]'"
+        Then the terminal shows "vault-entry openrouter"
         And the terminal does not show the value of "PORELO_E2E_OPENROUTER_API_KEY"
 
     Scenario: the credential is not recoverable from the vault file
@@ -133,9 +132,10 @@ Feature: A task authenticates without ever holding the credential
         And a project called "refused" of class "guarded" with a file in it
         When a script runs "timeout 300 porelo task start talk --project refused --repository refused --agent omp --provider openrouter --model ${PORELO_E2E_MODEL} --prompt 'Reply with OK only.'"
         # The start returns while the agent still runs; its end shows once the agent has written it.
-        And a script runs "for i in $(seq 60); do porelo task status talk | grep -q 'with an error' && break; sleep 5; done; porelo task status talk"
-        Then its output contains "with an error"
-        And its output contains "the provider"
+        And a script runs "for i in $(seq 60); do porelo task status talk --json | python3 -c 'import json, sys; sys.exit(0 if \"agentEnded\" in json.load(sys.stdin) else 1)' && break; sleep 5; done"
+        When a script runs "porelo task status talk --json"
+        Then its JSON answer has "agentEnded.finished" equal to "false"
+        And its JSON answer has "agentEnded.source" equal to "provider"
         When a script runs "porelo project remove refused --force"
         Then it exits zero
 
@@ -149,7 +149,7 @@ Feature: A task authenticates without ever holding the credential
         And the vault holds the value of "PORELO_E2E_OPENROUTER_API_KEY" as "openrouter" of kind "api-key"
         And a project called "mailbox" of class "guarded" with a file in it
         When a script runs "timeout 300 porelo task start talk --project mailbox --repository mailbox --agent omp --provider openrouter --model ${PORELO_E2E_MODEL} --prompt 'Without using any tool: in which directory do new messages for you arrive? Reply with its absolute path only.'"
-        And a script runs "for i in $(seq 60); do porelo task status talk | grep -q 'ended' && break; sleep 5; done; LOG=/run/user/$(id -u)/porelo/$(porelo task status talk --json | grep -o '\"name\": *\"[^\"]*\"' | head -n 1 | cut -d'\"' -f4)/task.log; if grep -q '\"type\":\"tool_execution_start\"' \"$LOG\"; then echo 'a tool ran, so the answer is not the guide alone'; else grep '\"type\":\"message_end\"' \"$LOG\" | grep '\"role\":\"assistant\"' | grep -o '\"type\":\"text\",\"text\":\"[^\"]*'; fi"
+        And a script runs "for i in $(seq 60); do porelo task status talk --json | python3 -c 'import json, sys; sys.exit(0 if \"agentEnded\" in json.load(sys.stdin) else 1)' && break; sleep 5; done; LOG=/run/user/$(id -u)/porelo/\"$(porelo task status talk --json | python3 -c 'import json, sys; print(json.load(sys.stdin)[\"container\"])')\"/task.log; if grep -q '\"type\":\"tool_execution_start\"' \"$LOG\"; then echo 'a tool ran, so the answer is not the guide alone'; else grep '\"type\":\"message_end\"' \"$LOG\" | grep '\"role\":\"assistant\"' | grep -o '\"type\":\"text\",\"text\":\"[^\"]*'; fi"
         Then its output contains "/run/porelo/mail/inbox/new"
         When a script runs "porelo project remove mailbox --force"
         Then it exits zero
@@ -188,11 +188,10 @@ Feature: A task authenticates without ever holding the credential
             """
         And a script runs "umask 077; trap 'rm -r \"$PORELO_VAULT.omp-import\"' EXIT; python3 \"$PORELO_VAULT.omp-import/write.py\" \"$PORELO_VAULT.omp-import\" && porelo vault import omp --config-dir \"$PORELO_VAULT.omp-import\" --provider openrouter && porelo vault import omp --config-dir \"$PORELO_VAULT.omp-import\" --provider anthropic" with the value of "PORELO_E2E_OPENROUTER_API_KEY" on standard input
         Then it exits zero
-        And its output has a line matching "imported +openrouter \(api-key, [0-9]+ characters\).*"
-        And its output has a line matching "imported +anthropic \(oauth, [0-9]+ characters\).*"
         And its output does not contain the value of "PORELO_E2E_OPENROUTER_API_KEY"
-        When a script runs "test ! -e \"$PORELO_VAULT.omp-import\" && porelo credentials list --json | python3 -c 'import json, sys; text = sys.stdin.read(); print(text); [print(\"record\", e[\"name\"], e[\"type\"], e.get(\"for\", {}).get(\"adapter\", \"-\")) for e in json.loads(text)]'"
-        Then its output has a line matching "record openrouter-api-key api-key openrouter"
+        When a script runs "test ! -e \"$PORELO_VAULT.omp-import\" && porelo credentials list --json | python3 -c 'import json, sys; text = sys.stdin.read(); print(text); [print(\"record\", e[\"name\"], e[\"type\"], e[\"for\"][\"adapter\"]) for e in json.loads(text)]'"
+        Then it exits zero
+        And its output has a line matching "record openrouter-api-key api-key openrouter"
         And its output has a line matching "record anthropic-oauth oauth anthropic"
         And its output does not contain the value of "PORELO_E2E_OPENROUTER_API_KEY"
         And its output does not contain "stand-in-access-token"

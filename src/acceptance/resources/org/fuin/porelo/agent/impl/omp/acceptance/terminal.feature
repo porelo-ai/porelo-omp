@@ -17,6 +17,7 @@ Feature: What a person sees with this agent, before there is any credential
         # An undeclared name is usually a bug that breaks the agent for everyone; a refused one is a
         # decision. The two look identical to the firewall and completely different to a reviewer.
         Given a terminal on the machine
+        # Asserts the printed form a person reads, not a fact.
         When I run "porelo agents --verbose"
         Then the terminal shows "refused:"
         And the terminal shows "registry.npmjs.org"
