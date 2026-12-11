@@ -1,6 +1,7 @@
 package org.fuin.porelo.agent.impl.omp;
 
 import java.util.List;
+import java.util.Map;
 import org.fuin.porelo.agent.api.AgentContracts;
 import org.fuin.porelo.agent.api.AgentEnd;
 import org.fuin.porelo.agent.api.AgentMain;
@@ -79,8 +80,13 @@ public final class OmpAgent extends YamlAgent {
     /** {@inheritDoc} */
     @Override
     public @Nullable AnswerUsage readUsage(
-            String target, String request, boolean stream, List<String> events) {
-        return UsageReaders.read(target, request, stream, events);
+            String target,
+            String request,
+            boolean stream,
+            List<String> events,
+            int status,
+            Map<String, String> headers) {
+        return UsageReaders.read(target, request, stream, events, status, headers);
     }
 
     /** {@inheritDoc} */
