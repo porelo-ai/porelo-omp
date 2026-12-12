@@ -173,7 +173,7 @@ install:
     version: "${agent.cli.version}"
     artifacts:
         - url: https://github.com/can1357/oh-my-pi/releases/download/v${agent.cli.version}/omp-linux-x64
-          sha256: "b3fa9e0b98a9471da58d82e08aada619e8a3f377c8403b40c9498bf3f6a87043"
+          sha256: "c87d455208e2bb0787f5ede29384272aff0b1be833fe303cc53c0d494a893148"
           license: "MIT"
           # Root's, outside the home: what the agent in a task writes never picks what the next start
           # runs, and 'omp update' fails to write over it.
