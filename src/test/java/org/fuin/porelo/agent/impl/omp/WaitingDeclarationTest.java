@@ -15,12 +15,29 @@ import org.junit.jupiter.api.Test;
 class WaitingDeclarationTest {
 
     /**
-     * Asked to put a question, 18.20.2 opens its ask form; above it, the line it works under. Its
-     * footer puts the field keys between moving and cancelling.
+     * Asked to put a question, 19.4.6 opens its ask box, with the line it works under and its
+     * status line below it: the screen measured on the VM, its blank lines left out.
      */
     private static final String ASKING =
             """
-              ⎋ Asking color preference                                  Ask Preference Between Red or Blue
+             Use your ask tool to ask me whether I prefer red or blue. Do nothing else.
+             The user wants me to use the ask tool to ask whether they prefer red or blue. Nothing else.
+            ╭─ Ask ────────────────────────────────────────────────────────────────────────────────────────────╮
+            │ Which color do you prefer?                                                                       │
+            │ ❯ ◉ Red                                                                                          │
+            │   ○ Blue                                                                                         │
+            │   ○ Other: type your own                                                                         │
+            │                                                                                                  │
+            │   Submit                                                                                         │
+            ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+              ⎋ Asking color preference                                       🎨 CLR: Ask red or blue preference
+             ❓ 30s > ◒ DeepSeek V4.1 Flash > 📁 /workspace > ⑂ main > $0.01 ▶─2%─────────────────┃──────────1M─
+            ╰─
+            """;
+
+    /** The ask form 18.20.2 drew, which this release no longer draws. */
+    private static final String OLD_ASK_BOX =
+            """
             ╭─── Ask ────────────────────────────────────────────────────────────────────╮
             │ Which color do you prefer?                                                 │
             ├────────────────────────────────────────────────────────────────────────────┤
@@ -29,14 +46,6 @@ class WaitingDeclarationTest {
             │   ○ Other (type your own)                                                  │
             ├────────────────────────────────────────────────────────────────────────────┤
             │ ⏎ choose · n note · ↑/↓ move · ⇥ next field · ⎋ cancel                     │
-            ╰────────────────────────────────────────────────────────────────────────────╯
-            """;
-
-    /** The ask box releases before 18.20 drew, whose footer this release no longer has. */
-    private static final String OLD_ASK_BOX =
-            """
-            ├────────────────────────────────────────────────────────────────────────────┤
-            │ ⏎ select · n note · ↑/↓ move · ⎋ cancel                                    │
             ╰────────────────────────────────────────────────────────────────────────────╯
             """;
 

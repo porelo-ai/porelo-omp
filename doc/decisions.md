@@ -23,7 +23,7 @@ what it may do in a task, how it is built and updated, and the risks accepted on
 | The task | [No host of its own, and six refused](#no-host-of-its-own-and-six-refused) - what 18.1.13 resolved and did not need |
 | The task | [omp starts at its prompt: the setup wizard is marked done](#omp-starts-at-its-prompt-the-setup-wizard-is-marked-done) - a wizard opens even with a credential; setupVersion: 3 answers it on 18.18.1 |
 | The task | [Reaching work is checked on the rendered screen, because omp draws its prompt first](#reaching-work-is-checked-on-the-rendered-screen-because-omp-draws-its-prompt-first) - a declared marker, three seconds on screen; the byte stream passes wrongly |
-| The task | [Waiting for a person is read from the question's own last line](#waiting-for-a-person-is-read-from-the-questions-own-last-line) - `next field · ⎋ cancel` in the last 5 lines, attended only |
+| The task | [Waiting for a person is read from the header of the question's box](#waiting-for-a-person-is-read-from-the-header-of-the-questions-box) - `╭─ Ask ─` in the last 30 lines, attended only |
 | The task | [A task that comes back continues its conversation](#a-task-that-comes-back-continues-its-conversation) - `--resume` with the id from the session record |
 | Updates | [Its release cadence is unlike the other two](#its-release-cadence-is-unlike-the-other-two) - many releases to Pi's few, so no rule follows from a shared origin |
 | Updates | [What an update takes, and when](#what-an-update-takes-and-when) - three days old and still the newest, a patch bump, a real model call |
@@ -280,13 +280,17 @@ Hundreds of npm versions against Pi's pre-1.0 handful, often a release a day. No
 update pipeline can be shared with Pi on the grounds of the two being the same project. The ageing
 rule is the same as the other two's, and it is what answers the cadence - see below.
 
-## Waiting for a person is read from the question's own last line
+## Waiting for a person is read from the header of the question's box
 
 Porelo tells a person the agent is waiting for them from `session.waiting` in the agent's YAML: literal
-lines on the attached screen that only a question draws. On 18.20.2 a question Oh My Pi puts is a form whose
-footer ends `⏎ choose · n note · ↑/↓ move · ⇥ next field · ⎋ cancel` - symbols, not the words "Enter" and "Esc";
-the box earlier releases drew ended `↑/↓ move · ⎋ cancel`, which this one no longer shows. The rule is
-`next field · ⎋ cancel` in the last 5 lines: no key symbol but the escape one. Its working line starts with `⎋` too, which is why the rule is not the symbol alone. The window title's `π !` says the same, but Porelo reads the screen; like the title, the box is drawn for its ask tool and approval prompts, not the model picker or /login - it under-reports, the safe direction.
+lines on the attached screen that only a question draws. On 19.4.6 a question Oh My Pi puts is a box headed
+`╭─ Ask ─` holding the question, its choices and `Submit`, with no key hints; below it stand the working line and
+the status line. 18.20.2's form, headed `╭─── Ask ───` with a footer ending `⇥ next field · ⎋ cancel`, is no longer
+drawn. The rule is `╭─ Ask ─` in the last 30 lines: with a one-line question and three choices the header is the
+11th non-empty line from the bottom (measured on the VM), and a longer question or more choices push it up. Its
+working line starts with `⎋`, which is why the rule is not that symbol. The window title's `π !` says the same, but
+Porelo reads the screen; the box is drawn for its ask tool, not the model picker or /login - it under-reports,
+the safe direction.
 
 **Proven three ways.** `WaitingDeclarationTest` reads the declaration against the measured screens, and
 fails without it. By hand on the VM, Porelo read the agent as not waiting at rest and as waiting once it

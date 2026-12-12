@@ -43,7 +43,7 @@ Feature: An agent at rest is woken by a message for it
             screen=$(podman exec --user root "$container" tmux -S /run/porelo-tmux/tmux capture-pane -p -t porelo)
             printf '%s\n' "$screen" | grep -qF 'π > ' || exit 1
             printf '%s\n' "$screen" | grep -qF '📁 /workspace' || exit 1
-            ! printf '%s\n' "$screen" | grep -qF 'next field · ⎋ cancel'
+            ! printf '%s\n' "$screen" | grep -qF '╭─ Ask ─'
             """
         When a script runs "echo 'What is 1234 plus 4321? Reply with the digits only.' | porelo talk tell wake"
         Then it exits zero
@@ -138,7 +138,7 @@ Feature: An agent at rest is woken by a message for it
             waits=$(podman exec "$container" sh -c 'ls /run/porelo/mail/inbox/new/' | grep -e '--person-.*\.json$')
             rest=no
             printf '%s\n' "$now" | grep -qF 'π > ' && printf '%s\n' "$now" | grep -qF '📁 /workspace' && rest=yes
-            printf '%s\n' "$now" | grep -qF 'next field · ⎋ cancel' && rest=no
+            printf '%s\n' "$now" | grep -qF '╭─ Ask ─' && rest=no
             [ "$rest" = yes ] && [ -z "$waits" ] && { printf 'read while it worked, so no wake is due\n'; exit 0; }
             printf 'at rest: %s, waiting: %s\n' "$rest" "${waits:-none}"
             printf 'status:\n'; porelo task status busy --json | python3 -c 'import json, sys; t = json.load(sys.stdin); [print(k, t.get(k)) for k in ("state", "activity", "screen")]'

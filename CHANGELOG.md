@@ -57,6 +57,9 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Fixed
 
+- With Oh My Pi 19.4.6 an open question is read as waiting for a person again, and never as at rest, so no wake
+  line is typed into it: 19.4.6 draws its question in a box headed `╭─ Ask ─` without key hints, and the rule now
+  looks for that header in the last 30 lines.
 - With Oh My Pi 18.20.2 an open question is read as waiting for a person again, and never as at rest, so no wake
   line is typed into it: the rule follows the footer of its new question form, `next field · ⎋ cancel`.
 - An attended task on Oh My Pi 18.18.1 starts at its prompt again: the adapter marks the setup wizard done at version 3, which 18.18.1 asks for with a step about updates.

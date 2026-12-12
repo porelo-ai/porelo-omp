@@ -31,10 +31,22 @@ Feature: Porelo shows the agent waiting for a person, read by the agent's own de
             """
             container=$(porelo task status asks --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["container"])') || { echo "task status asks --json names no container"; exit 1; }
             screen=$(podman exec --user root "$container" tmux -S /run/porelo-tmux/tmux capture-pane -p -t porelo)
-            printf '%s\n' "$screen" | grep -qF 'next field · ⎋ cancel' && exit 0
+            printf '%s\n' "$screen" | grep -qF '╭─ Ask ─' && exit 0
             printf 'screen, last lines:\n'; printf '%s\n' "$screen" | grep -v '^ *$' | tail -25
             exit 1
             """
         Then porelo shows the "omp" agent in task "asks" of "asks" waiting for a person
+        # Answered, the box must not stay on the screen as a question still open: Enter takes the choice under the
+        # cursor and then Submit, pressed until the box is gone.
+        Then within 60 seconds this script exits zero:
+            """
+            container=$(porelo task status asks --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["container"])') || { echo "task status asks --json names no container"; exit 1; }
+            screen=$(podman exec --user root "$container" tmux -S /run/porelo-tmux/tmux capture-pane -p -t porelo)
+            printf '%s\n' "$screen" | grep -qF '╭─ Ask ─' || exit 0
+            podman exec --user root "$container" tmux -S /run/porelo-tmux/tmux send-keys -t porelo Enter
+            printf 'screen, last lines:\n'; printf '%s\n' "$screen" | grep -v '^ *$' | tail -25
+            exit 1
+            """
+        Then porelo shows the "omp" agent in task "asks" of "asks" not waiting for a person
         When a script runs "porelo project remove asks --force"
         Then it exits zero
