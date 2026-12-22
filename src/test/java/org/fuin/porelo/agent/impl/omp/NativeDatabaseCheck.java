@@ -2,17 +2,11 @@ package org.fuin.porelo.agent.impl.omp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import org.fuin.porelo.agent.api.AgentProtocol;
-import org.fuin.porelo.wire.varlink.VarlinkClient;
+import org.fuin.porelo.agent.api.InstalledAgent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,60 +34,29 @@ class NativeDatabaseCheck {
         final Path binary = Path.of(System.getProperty("porelo.native.binary", ""));
         assertThat(Files.isRegularFile(binary)).as("%s - built by -Pnative", binary).isTrue();
         final Path home = Files.createDirectory(dir.resolve("agent"));
-        final Path socket = dir.resolve("agent.sock");
 
         try (AuthDatabaseFixture db = AuthDatabaseFixture.create(home.resolve("agent.db"), 8)) {
             db.add("openrouter", "api_key", "{\"key\":\"" + KEY + "\"}");
-            final Process agent =
-                    new ProcessBuilder(binary.toString(), "serve", socket.toString())
-                            .redirectErrorStream(true)
-                            .start();
-            try {
-                awaitReady(agent);
-                try (VarlinkClient client = new VarlinkClient(socket)) {
+            try (InstalledAgent agent = new InstalledAgent(binary, dir.resolve("s"))) {
 
-                    final Map<String, Object> found =
-                            client.call(
-                                    AgentProtocol.INTERFACE + ".Find",
-                                    Map.of("configDirectory", home.toString()));
-                    assertThat(found.toString())
-                            .as("what the binary finds")
-                            .contains("openrouter")
-                            .doesNotContain(KEY);
+                assertThat(agent.find(home).toString())
+                        .as("what the binary finds")
+                        .contains("openrouter")
+                        .doesNotContain(KEY);
 
-                    final Map<String, Object> credential =
-                            client.call(
-                                    AgentProtocol.INTERFACE + ".ExtractCredential",
-                                    Map.of(
-                                            "configDirectory",
-                                            home.toString(),
-                                            "provider",
-                                            "openrouter"));
-                    assertThat(credential)
-                            .as("the credential the binary takes")
-                            .containsEntry("found", Boolean.TRUE)
-                            .containsEntry("type", "api-key")
-                            .containsEntry("secret", KEY)
-                            .containsEntry("provider", "openrouter");
-                }
-            } finally {
-                agent.destroy();
-                if (!agent.waitFor(10, TimeUnit.SECONDS)) {
-                    agent.destroyForcibly();
-                }
+                assertThat(agent.extractCredential(home, "openrouter"))
+                        .as("the credential the binary takes")
+                        .hasValueSatisfying(
+                                credential -> {
+                                    assertThat(credential.type()).isEqualTo("api-key");
+                                    assertThat(credential.secret()).isEqualTo(KEY);
+                                    assertThat(credential.provider()).isEqualTo("openrouter");
+                                });
             }
         }
         assertThat(listed(home))
                 .as("files beside the database after the read")
                 .doesNotContain("agent.db-journal");
-    }
-
-    private static void awaitReady(final Process agent) throws IOException {
-        final BufferedReader out =
-                new BufferedReader(
-                        new InputStreamReader(agent.getInputStream(), StandardCharsets.UTF_8));
-        final String line = out.readLine();
-        assertThat(line).as("the binary's first line").startsWith("ready ");
     }
 
     private static List<String> listed(final Path directory) throws IOException {

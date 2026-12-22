@@ -35,7 +35,7 @@ sudo apt install porelo-agent-omp      # or: sudo dnf install porelo-agent-omp
 ## How it works
 
 It is an adapter, not Porelo: it describes the agent and shapes in Java only what the agent cannot
-express as data, and it depends on Porelo's published agent API, agent support, agent wire and wire
+express as data, and it depends on Porelo's published agent API, agent support, agent wire, wire and contracts
 artifacts alone, never on Porelo's implementation; a test fails the build when its classes use any other Porelo package.
 
 Using it: [doc/using.md](doc/using.md). In detail: [doc/details.md](doc/details.md).

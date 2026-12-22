@@ -2,7 +2,7 @@
 
 ## What the agent describes
 
-Oh My Pi describes its agent service under the Agent contract, version 7, naming every function it
+Oh My Pi describes its agent service under the Agent contract, version 8.0, naming every function it
 answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only
 supported functions and lends only credentials the adapter accepts.
 
@@ -11,8 +11,8 @@ The functions are `definition`, `build-command`, `extract-credential`, `find`, `
 `definition`; the describe names the adapter, its services, their contract versions, credential kinds
 and functions.
 
-Both packages depend, beside `porelo`, on `porelo-agent-protocol` 7, the Agent contract version this
-adapter describes: Porelo refuses a contract version it does not speak, older or newer.
+Both packages depend, beside `porelo`, on `porelo-agent-protocol` 8, the major of the Agent contract
+this adapter describes: Porelo refuses a major it does not speak, older or newer.
 
 ## The GitHub Copilot grant
 

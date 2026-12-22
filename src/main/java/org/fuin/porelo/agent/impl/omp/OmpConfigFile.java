@@ -1,6 +1,6 @@
 package org.fuin.porelo.agent.impl.omp;
 
-import org.fuin.porelo.wire.Json;
+import org.fuin.porelo.contracts.base.Json;
 
 /**
  * Oh My Pi's global settings in a container: only what differs from its defaults.

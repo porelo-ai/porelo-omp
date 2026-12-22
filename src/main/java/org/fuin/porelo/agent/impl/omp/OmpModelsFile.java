@@ -1,6 +1,6 @@
 package org.fuin.porelo.agent.impl.omp;
 
-import org.fuin.porelo.wire.Json;
+import org.fuin.porelo.contracts.base.Json;
 
 /**
  * The models file that points Oh My Pi at Porelo's broker.
