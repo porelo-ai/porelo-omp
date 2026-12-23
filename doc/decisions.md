@@ -35,6 +35,7 @@ what it may do in a task, how it is built and updated, and the risks accepted on
 | The build | [NullAway comes from `porelo-parent`](#nullaway-comes-from-porelo-parent) - one compiler configuration for every repository; `.mvn/jvm.config` stays here |
 | The build | [The changelog is written by hand, and nothing enforces it](#the-changelog-is-written-by-hand-and-nothing-enforces-it) - requiring an entry belongs to Porelo's changelog check, on logchange |
 | Risk | [Accepted risk: the release binary and its digest share one trust root](#accepted-risk-the-release-binary-and-its-digest-share-one-trust-root) - nothing independent to verify the download against, and why that stays |
+| The task | [The MCP servers of a task are named in the agent's own file](#the-mcp-servers-of-a-task-are-named-in-the-agents-own-file) - in `mcp.json` of the agent directory; a repository's entry of the same name wins |
 | The task | [Accepted risk: a task's subagent bound is the agent's own](#accepted-risk-a-tasks-subagent-bound-is-the-agents-own) - the CLI holds it, and its shell can start another copy; a hard bound is Porelo's |
 
 ## Why the package is small and the download is not
@@ -565,3 +566,25 @@ agent's report, and no scenario covers the count.
 
 **What would change it:** a scenario that sees the queue from outside the agent, or a bound Porelo enforces from
 outside it.
+
+## The MCP servers of a task are named in the agent's own file
+
+Porelo hands the adapter the MCP servers a task may use, each with a name, the gateway's address and the task's own
+token for it. The adapter writes them into `mcp.json` in Oh My Pi's agent directory, each with the address and the
+token as an `Authorization` header. The address is the same for all; the token alone says which server is meant.
+The server's real key never reaches the task. A file that names a server is readable by the agent alone, and a task
+without servers gets exactly the files it got before.
+
+A file of its own beside the settings and the models file, since that is where Oh My Pi looks for a person's
+servers.
+
+Measured on the pinned 19.8.6 with two servers at one address: it sent each server its own token, read both tool
+lists and called a tool of each.
+
+**A repository's own entry with the same name:** the repository's entry wins, so the task asks the address the
+repository names, without the task's token. The server Porelo named is then missing from the task.
+
+**The limit:** that server receives what the agent sends it, arguments included, and the call does not go through
+the gateway. Whether its address is reachable at all is decided by the project's egress.
+
+**What would change it:** a release that reads its servers from another place, or ranks the two entries otherwise.

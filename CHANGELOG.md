@@ -12,6 +12,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Added
 
+- A task's Oh My Pi knows the MCP servers the project grants it: the adapter writes each into its settings with the address of Porelo's gateway and the task's own token, never the server's key.
 - The adapter tells Porelo when Oh My Pi's provider answers that the usage limit is reached or the paid balance is spent, and when it resets where the answer names it; a short rate limit or any other error tells it nothing.
 - The adapter reads its task's usage from the provider's answers Porelo's broker saw, with porelo-agent-wire, and declares which requests generate, so Porelo itself reads no provider's format.
 - A finished unattended run answers its last reply, `session.waiting.last_message`: the text parts of the
@@ -33,11 +34,11 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Changed
 
-- The adapter answers Porelo over HTTP in the contract Agent 8.0 from porelo-contracts, no longer over varlink, and both packages require a Porelo that speaks it, `porelo-agent-protocol` 8.
+- The adapter answers Porelo over HTTP in the contract Agent 8.1 from porelo-contracts, no longer over varlink, and both packages require a Porelo that speaks it, `porelo-agent-protocol` 8.
 - The adapter builds against `porelo-wire-adapter` beside `porelo-wire`, since Porelo moved the adapter protocol into an artifact of its own; the package's copyright names both, under Apache-2.0.
-- Both packages depend on Porelo 0.5.1~snapshot.651 or later, the first that asks the adapter for the task's usage and reads no provider's format itself, so the package manager refuses an older Porelo.
+- Both packages depend on Porelo 0.5.1~snapshot.718 or later, the first that speaks Agent 8.1 and so hands a task's MCP servers to the adapter, so the package manager refuses an older Porelo.
 - The adapter installs as `/usr/libexec/porelo/adapters/omp/adapter`, found by Porelo by its describe.
-- Oh My Pi describes its agent service in the contract Agent 8.0, naming every function it answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only supported functions and lends only credentials the adapter accepts.
+- Oh My Pi describes its agent service in the contract Agent 8.1, naming every function it answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only supported functions and lends only credentials the adapter accepts.
 - Both packages depend, beside `porelo`, on `porelo-agent-protocol` 8, the major of the Agent contract this adapter describes: Porelo refuses a major it does not speak, older or newer.
 - Reading Oh My Pi's sign-in database waits for a lock its running Oh My Pi holds one second times the `machines` factor of the limits Porelo passes with `--limits`, when finding sign-ins and when taking one, so a slow machine does not hide a sign-in.
 - The definition says how Oh My Pi takes a reasoning effort - `--thinking={effort}` with off, minimal, low, medium, high, xhigh, max, auto - for a Porelo that offers it at a start; an older Porelo skips it.
