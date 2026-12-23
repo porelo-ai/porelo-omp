@@ -142,10 +142,37 @@ all this one has, which puts the whole weight on the verification below.
 
 **The point is the stopping.** The run refuses to publish when an acceptance suite failed, when
 the third-party component set or a license changed, or when the upstream **major** version
-moved. Whatever the outcome it opens a pull request; merging is what publishes. Auto-merge is
-off behind `PORELO_UPDATE_AUTO_MERGE`, and needs `PORELO_UPDATE_TOKEN` as well - a push made with
-the workflow's own token triggers no build, so merging with it would publish nothing and report
-success.
+moved. Whatever the outcome it opens a pull request; merging is what publishes.
+
+An update merges itself once it is green. The run opens its request with a one-hour token of the GitHub App
+`porelo-update`, so the request's Build runs, and sets it to merge; GitHub squashes it onto `main` when the
+check *Build and unit tests* is green, and the push that makes publishes Oh My Pi. A red request stays open,
+and one the run stopped is never set to merge: its text says why. A request left behind by another push waits;
+the next run on the same version opens a fresh one, while a newer version gets a request of its own and leaves
+the older one open.
+
+**The pinned Ubuntu packages move the same way, once a day.** `packages.yml` resolves
+`packages/ubuntu-24.04.list` anew from the root packages in `packages/ubuntu-24.04.roots` and opens a request
+only for a list that installs in a fresh container. It and `package-list.sh` are copies of porelo-buildtools'
+master, changed there first; `check-shared` refuses a copy that differs. Merging a package request starts no
+Build on `main` and publishes nothing.
+
+Switched on in this order:
+
+1. The GitHub App `porelo-update` is installed on this repository, and the organization secrets
+   `PORELO_UPDATE_APP_ID` and `PORELO_UPDATE_APP_PRIVATE_KEY` are available to it. Without them both jobs stop
+   red.
+2. *Settings > General*: auto-merge and squash merging are allowed.
+3. A ruleset on `main` requires the status check *Build and unit tests* and branches to be up to date, with
+   squash as the only merge method, no required review and a bypass for whoever pushes to `main` directly, not
+   for the app. Without that rule the package job stops red, and so does an update that would merge itself;
+   the request stays open. A request the Build ignores, of documents or of `.github/` alone, never gets that
+   check and is merged by somebody with the bypass. A ruleset of the organization that asks for a review
+   exempts the app.
+4. *Propose the pinned Ubuntu packages* is dispatched once, and its request is watched until it has merged
+   itself.
+5. The repository variable `PORELO_UPDATE_AUTO_MERGE` is `true`. Until then an agent update waits for a person
+   to merge it, and the run says so.
 
 **A fact newly recorded in the bill stops the next update once.** The published bill does not carry
 it, so the comparison sees it change from nothing - a license field appearing reads as *relicensed*.
