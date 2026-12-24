@@ -427,7 +427,8 @@ jobs:
     acceptance:
         name: Acceptance - ${{ matrix.os }}
         runs-on: ubuntu-24.04
-        timeout-minutes: 55
+        # The acceptance step's limit and some 20 minutes for the steps around it.
+        timeout-minutes: 65
         needs: [build, proof]
         # The proof is skipped on a tag and a dispatch, and a failed one proves nothing: the legs run then.
         # On every forge: GitHub's rents a server, the host's lends a machine of its kind from its pool, told where by
@@ -481,7 +482,8 @@ jobs:
 
             # PORELO_E2E_OPENROUTER_API_KEY turns tier 2 on;
             - name: Acceptance on ${{ matrix.os }}
-              timeout-minutes: 30
+              # A normal run of the suite takes up to 30 minutes; half again as margin.
+              timeout-minutes: 45
               env:
                   PORELO_PACKAGES_READ_TOKEN: ${{ secrets.PORELO_PACKAGES_READ_TOKEN }}
                   PORELO_MACHINES_API: ${{ secrets.PORELO_MACHINES_API }}
