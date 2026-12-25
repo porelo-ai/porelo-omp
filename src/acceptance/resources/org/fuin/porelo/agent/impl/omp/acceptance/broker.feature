@@ -2,7 +2,7 @@ Feature: The brokering path works end to end, without an account
 
     The vault holds a deliberately fake OpenRouter key, so the provider answers 401. That 401 is the
     proof, not the failure: it is the provider rejecting a bad key rather than the proxy rejecting the
-    token, so the relay carried the request and the broker swapped the real credential in on the way
+    token, so the request reached the broker and it swapped the real credential in on the way
     out. Only a 200 needs an account, which is what the credential feature is for.
 
     The fake key must not look like a real one: it is searched for inside the container.

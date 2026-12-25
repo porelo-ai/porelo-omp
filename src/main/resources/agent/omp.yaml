@@ -127,7 +127,7 @@ provider:
     dialect: native
 
     # A URL, not a socket: omp is pointed at a provider by a base URL in models.yml and has nowhere
-    # to put a socket path. Porelo answers that by binding a relay inside this task's namespace.
+    # to put a socket path. Porelo hands it the address of the task's own broker on the host.
     endpoint: url
 
 # The OAuth app 'porelo vault authorize github-copilot' grants, the one Oh My Pi signs in with without

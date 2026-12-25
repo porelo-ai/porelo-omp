@@ -16,7 +16,7 @@ what it may do in a task, how it is built and updated, and the risks accepted on
 | The package | [Installed beside Pi, nothing is shared but two variables](#installed-beside-pi-nothing-is-shared-but-two-variables) - no file claimed by both packages; `PI_CONFIG_DIR` and `PI_PROFILE` stay unset |
 | The package | [What the adapter finds of Oh My Pi on the host](#what-the-adapter-finds-of-oh-my-pi-on-the-host) - `agent.db` read read-only: each provider's sign-in by kind, and what an import takes |
 | The broker | [A fork is not a promise: how this agent is pointed at the broker](#a-fork-is-not-a-promise-how-this-agent-is-pointed-at-the-broker) - the extension loads and does not redirect; a file does |
-| The broker | [A relay in the task's namespace, at a literal address](#a-relay-in-the-tasks-namespace-at-a-literal-address) - omp takes only a URL; `127.0.0.1:9419`, the provider's `/api/v1`, a file at `0600` |
+| The broker | [The broker at a host address](#the-broker-at-a-host-address) - omp takes only a URL; `host.containers.internal` with the port of the task's broker, the provider's `/api/v1`, a file at `0600` |
 | The broker | [A model id that starts with a provider's name goes to that provider](#a-model-id-that-starts-with-a-providers-name-goes-to-that-provider) - measured on 18.1.13; prefix the provider |
 | The broker | [GitHub Copilot is brokered by one header, because omp exchanges no token](#github-copilot-is-brokered-by-one-header-because-omp-exchanges-no-token) - a person's grant on the host, a task token in the container, the provider ranked first |
 | The task | [omp does not check for a newer version in a task](#omp-does-not-check-for-a-newer-version-in-a-task) - the check could only fail, and never installs anything |
@@ -94,19 +94,21 @@ What works is `providers.<name>.baseUrl` in `.omp/agent/models.yml` in the home,
 at the broker **by a file rather than by a variable or an extension**. The packaging this agent
 shares with Pi matters more than the mechanism it does not.
 
-## A relay in the task's namespace, at a literal address
+## The broker at a host address
 
-omp can only be given a URL. A host-side listener is unreachable from a rootless container, so the
-**listening end** moves into the task's network namespace: `porelo vault relay` binds `127.0.0.1:9419`
-there and forwards to the broker's unix socket on the host. The broker itself stays on the host, where
-it keeps the host's DNS and egress and holds the real credential.
+omp can only be given a URL. It gets the port of the task's own broker on the host, at
+`host.containers.internal`, and Porelo places nothing in the task for it. The broker listens on the host's
+loopback only, never on every interface; that loopback is mapped into the task, and where it cannot be, the
+task is refused. It answers only a request with the task's token, over a connection of the account that runs
+the task. The broker itself stays on the host, where it keeps the host's DNS and egress and holds the real
+credential.
 
 What the container gets is one file, `.omp/agent/models.yml` in the agent's home, and no variable:
 
 ```yaml
 providers:
   "openrouter":
-    baseUrl: "http://127.0.0.1:9419/api/v1"
+    baseUrl: "http://host.containers.internal:<port>/api/v1"
     apiKey: "porelo_pt_…"
 ```
 
@@ -116,12 +118,12 @@ the request to `https://openrouter.ai`. Three things about the file are load-bea
 - **`/api/v1` belongs to the provider, not to omp.** OpenRouter serves the OpenAI dialect there, and
   omp appends its own `/responses` to whatever base URL it is given. A base URL without `/api/v1`
   answers 404.
-- **The address is literal, not `localhost`.** Node and Bun resolve `localhost` to `::1` first and the
-  relay binds IPv4, so `localhost` is a connection refused.
+- **The address is a name with one IPv4 entry.** `host.containers.internal` stands in the task's hosts
+  file with an IPv4 address and no IPv6 one, so Bun never tries an address the broker does not listen on.
 - **It is written `0600` and owned by the agent user**, because it holds a token.
 
-A task whose `vault.log` shows no request at all never used the endpoint: `relay.log` in the same
-directory, the file in the container and the two variables in
+A task whose `vault.log` shows no request at all never used the endpoint: omp's own output, the file in
+the container and the two variables in
 [Installed beside Pi](#installed-beside-pi-nothing-is-shared-but-two-variables) are where to look.
 
 ## A model id that starts with a provider's name goes to that provider
