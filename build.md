@@ -226,6 +226,11 @@ workflow polls the Debian index of each architecture for the exact file it uploa
 and fails the run if it never appears: the package's name alone is there after the first
 publish.
 
+**A release whose upload broke off is finished by *Re-run failed jobs* of its own run on GitHub**, which GitHub allows
+for 30 days and only while it keeps that run's artifacts. The job asks for each package whether the channel holds it, and uploads only those it
+lacks, with the bytes that run built. *Re-run all jobs* builds other bytes: a release that is published in part then
+refuses them, since a published package is never replaced. A release that is published whole is refused too.
+
 ## Acceptance, as a person at a terminal
 
 `src/acceptance` holds Cucumber scenarios that drive a real machine over ssh - a pty for what a
