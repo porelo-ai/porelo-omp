@@ -22,6 +22,11 @@ porelo-agent-omp_0.5.5~snapshot.0_amd64.deb     6.2 MB
 porelo-agent-omp-0.5.5~snapshot.0-1.x86_64.rpm  6.2 MB
 ```
 
+**The packages are for the machine that builds them**: `amd64` and `x86_64` on x86-64, `arm64` and `aarch64` on
+arm64, each with the download and digest of its own architecture; on any other the build fails. The Build makes both,
+installs the arm64 ones beside Porelo's in its `arm64` job, and publishes the two together or neither. The acceptance
+suites run on x86-64. The arm64 bill is published as `porelo-agent-omp-arm64.cdx.json`.
+
 Both packages install the executable as `/usr/libexec/porelo/adapters/omp/adapter`;
 Porelo finds it by its describe. An account-local copy at
 `$XDG_DATA_HOME/porelo/adapters/omp/adapter` shadows the packaged one.
@@ -50,21 +55,30 @@ instead, so `dpkg -s porelo-agent-omp` and `rpm -qi` still answer it.
 
 ## Bumping the Oh My Pi version
 
-Two edits, both in files this repository owns:
+`src/main/resources/agent/omp.yaml` pins one version, and one digest per package:
 
-| file | what |
-|---|---|
-| `pom.xml` | `agent.cli.version`, filtered into the URL in `omp.yaml` and into the package description |
-| `src/main/resources/agent/omp.yaml` | the `sha256`, from that release's own `SHA256SUMS.txt` |
+```yaml
+install:
+    version: "${agent.cli.version}"
+    artifacts:
+        - url: https://github.com/can1357/oh-my-pi/releases/download/v${agent.cli.version}/omp-${agent.cli.platform}
+          sha256: "${agent.cli.sha256}"
+          license: "MIT"
+```
+
+Maven fills in the build of the machine's architecture; `pom.xml` holds the digests of both.
+
+**The version, both digests and the module's own version change in `pom.xml`, and none is typed.** Porelo's release
+tool does it, resolved with the machine tooling:
 
 ```
-curl -sSL https://github.com/can1357/oh-my-pi/releases/download/v<version>/SHA256SUMS.txt \
-    | grep omp-linux-x64
+./mvnw -s settings.xml -Pci-tools dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+java -cp "$(cat target/cp.txt)" org.fuin.porelo.release.Main update --pin omp <version>
 ```
 
-Take the `omp-linux-x64` line - the glibc build, which is what a task image on
-`ubuntu:24.04` runs. The digest is the publisher's, so it is verifiable rather than
-trusted.
+It reads the `omp-linux-x64` and `omp-linux-arm64` lines of that release's own `SHA256SUMS.txt` - the glibc builds,
+which are what a task image on `ubuntu:24.04` runs - and writes nothing when one is missing. The digests are the
+publisher's, so they are verifiable rather than trusted. `--dry-run` says what it would do.
 
 `OmpAgentTest` and `PinAgreementTest` fail if the URL and the version stop agreeing,
 so the pair cannot drift silently; the digest itself is only checked where it is
@@ -146,14 +160,14 @@ moved. Whatever the outcome it opens a pull request; merging is what publishes.
 
 An update merges itself once it is green. The run opens its request with a one-hour token of the GitHub App
 `porelo-update`, so the request's Build runs, and sets it to merge; GitHub squashes it onto `main` when the
-check *Build and unit tests* is green, and the push that makes publishes Oh My Pi. A red request stays open,
+checks *Build and unit tests* and *Build and unit tests on arm64* are green, and the push that makes publishes Oh My Pi. A red request stays open,
 and one the run stopped is never set to merge: its text says why. A request left behind by another push waits;
 the next run on the same version opens a fresh one, while a newer version gets a request of its own and leaves
 the older one open.
 
 **The pinned Ubuntu packages move the same way, once a day.** `packages.yml` resolves
-`packages/ubuntu-24.04.list` anew from the root packages in `packages/ubuntu-24.04.roots` and opens a request
-only for a list that installs in a fresh container. It and `package-list.sh` are copies of porelo-buildtools'
+`packages/ubuntu-24.04.list` and, on an arm64 runner, `packages/ubuntu-24.04-arm64.list` anew from the root
+packages in the `.roots` file beside each and opens a request only for a list that installs in a fresh container. It and `package-list.sh` are copies of porelo-buildtools'
 master, changed there first; `check-shared` refuses a copy that differs. Merging a package request starts no
 Build on `main` and publishes nothing.
 
@@ -163,10 +177,12 @@ Switched on in this order:
    `PORELO_UPDATE_APP_ID` and `PORELO_UPDATE_APP_PRIVATE_KEY` are available to it. Without them both jobs stop
    red.
 2. *Settings > General*: auto-merge and squash merging are allowed.
-3. A ruleset on `main` requires the status check *Build and unit tests* and branches to be up to date, with
-   squash as the only merge method, no required review and a bypass for whoever pushes to `main` directly, not
+3. A ruleset on `main` requires the status checks *Build and unit tests* and *Build and unit tests on arm64* and
+   branches to be up to date, with squash as the only merge method, no required review and a bypass for whoever pushes to `main` directly, not
    for the app. Without that rule the package job stops red, and so does an update that would merge itself;
-   the request stays open. A request the Build ignores, of documents or of `.github/` alone, never gets that
+   the request stays open. Both ask only whether some check is required:
+   with the arm64 one missing from the rule, a request whose arm64 job is red merges, and `main` publishes
+   neither architecture. A request the Build ignores, of documents or of `.github/` alone, never gets that
    check and is merged by somebody with the bypass. A ruleset of the organization that asks for a review
    exempts the app.
 4. *Propose the pinned Ubuntu packages* is dispatched once, and its request is watched until it has merged
@@ -180,15 +196,16 @@ That is expected, and it is cleared by publishing a bill that carries the fact, 
 update.
 
 `PinAgreementTest` fails the unit tests when the filtered definition's version, the pom and
-the download URL disagree. The license is written beside the digest, read from GitHub's license API at the release's tag, and
-lands in the bill, where the update gate stops on a change to it. The digest and the license need the
+the download URL disagree. The license in `omp.yaml` is not moved by an update: `check-pin` compares it with
+GitHub's license API at the release's tag, and an update stops until a person has written the new one. It lands in the
+bill. The digest and the license need the
 network, so the release tool's `check-pin` still checks both on every push, against the
 `SHA256SUMS.txt` and the license upstream publishes.
 
 ## Publishing
 
-Where `PORELO_PUBLISH` is `true`, a push to `main` uploads the two packages to Artifactory, into the **same repositories
-Porelo itself publishes to** - `porelo-dist-deb` and `porelo-dist-rpm`. They belong
+Where `PORELO_PUBLISH` is `true`, a push to `main` uploads the four packages, two for each
+architecture, to Artifactory once both builds are green, into the **same repositories Porelo itself publishes to** - `porelo-dist-deb` and `porelo-dist-rpm`. They belong
 together: this package declares `Depends: porelo`, so split across repositories an
 operator would have to configure both for the dependency to resolve.
 
@@ -200,11 +217,12 @@ fails the build), the variable `JF_URL` (the platform url, **without** `/artifac
 the secret `JF_ACCESS_TOKEN`. The
 token needs Read, Deploy/Cache, **Annotate** and **Delete** on both repositories -
 Annotate because the Debian index is driven by properties, Delete because the bill's
-file name, `porelo-agent-omp.cdx.json`, is stable and every build overwrites it.
+file names, `porelo-agent-omp.cdx.json` and `porelo-agent-omp-arm64.cdx.json`, are stable and every build
+overwrites them.
 
 Uploading is not the same as being installable: indexing is asynchronous, and a
 package with missing or wrong properties is stored happily and never listed. The
-workflow polls the Debian index for the exact file it uploaded, so its version, afterwards
+workflow polls the Debian index of each architecture for the exact file it uploaded, so its version, afterwards
 and fails the run if it never appears: the package's name alone is there after the first
 publish.
 

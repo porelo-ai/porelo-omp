@@ -163,7 +163,8 @@ class OmpAgentTest {
                         artifact -> {
                             assertThat(artifact.url())
                                     .contains("/releases/download/v" + definition.version() + "/");
-                            assertThat(artifact.url()).endsWith("omp-linux-x64");
+                            // The glibc builds; PinAgreementTest holds which of them.
+                            assertThat(artifact.url()).containsPattern("/omp-linux-(x64|arm64)$");
                             assertThat(artifact.sha256()).matches("[a-f0-9]{64}");
                             assertThat(artifact.unverified()).isFalse();
                             // Root's, so the agent in a task cannot replace what the next start

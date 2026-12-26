@@ -329,7 +329,7 @@ one tool drift apart.
 
 **What differs between agents is data**, and it lives in `pom.xml` as `porelo.release.*`, beside
 `agent.cli.version`: the label, the source definition, the newest GitHub release as upstream, and
-the `SHA256SUMS.txt` the digest is read from. Flags on each call would put the same facts on every
+the `SHA256SUMS.txt` both architectures' digests are read from. Flags on each call would put the same facts on every
 workflow line, and the second copy is the one that goes stale. At package time the tool is a
 plugin dependency of the exec plugin, not of the project, so it never reaches the bill of materials
 or the native image's classpath.
@@ -535,7 +535,7 @@ own commit only, documentation is not exempt, and a range that cannot be compare
 ## Accepted risk: the release binary and its digest share one trust root
 
 This package installs the Oh My Pi binary from that project's GitHub releases, pinned to a version
-and checked against a SHA-256 recorded in `agent/omp.yaml`. The digest that pin is compared with
+and checked against a SHA-256 recorded in `pom.xml`, one for each architecture. The digest that pin is compared with
 comes from `SHA256SUMS.txt` **in the same release**.
 
 That protects against a corrupted download, a mismatched pin and accidental drift. It does **not**

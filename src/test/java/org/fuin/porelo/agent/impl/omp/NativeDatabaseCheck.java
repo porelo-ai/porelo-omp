@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
  * My Pi 18.18.1 writes one, its connection still open.
  *
  * <p>Not a unit test: the binary exists only after native-image. The {@code dist} profile runs this
- * class through failsafe, by name, beside {@link NativeCpuCheck}.
+ * class through failsafe, by name.
  */
 class NativeDatabaseCheck {
 
