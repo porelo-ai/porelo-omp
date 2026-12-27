@@ -15,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class OmpCredentialExtractorTest {
 
-    private static final String KEY = "sk-or-v1-test";
+    private static final String KEY = OmpSignIns.KEY;
 
     @TempDir Path home;
 
@@ -30,8 +30,8 @@ class OmpCredentialExtractorTest {
 
         // Prevents an import for one provider taking the row of another.
         try (AuthDatabaseFixture db = database(8)) {
-            db.add("anthropic", "api_key", "{\"key\":\"sk-ant-test\"}")
-                    .add("openrouter", "api_key", "{\"key\":\"" + KEY + "\"}");
+            db.add("anthropic", "api_key", "{\"key\":\"sk-ant-test\"}");
+            OmpSignIns.API_KEY.addTo(db);
 
             final Credential credential = extractor.extract(home, "openrouter").orElseThrow();
 
@@ -85,11 +85,7 @@ class OmpCredentialExtractorTest {
 
         // Prevents an imported subscription ending at its first expiry.
         try (AuthDatabaseFixture db = database(8)) {
-            db.add(
-                    "anthropic",
-                    "oauth",
-                    "{\"access\":\"sk-ant-oat-test\",\"refresh\":\"sk-ant-ort-test\","
-                            + "\"expires\":1767225600000,\"email\":\"a@example.org\"}");
+            OmpSignIns.ANTHROPIC.addTo(db);
 
             final Credential credential = extractor.extract(home, "anthropic").orElseThrow();
 
@@ -111,10 +107,7 @@ class OmpCredentialExtractorTest {
 
         // Prevents Porelo keeping Copilot's short-lived token where it needs the GitHub one.
         try (AuthDatabaseFixture db = database(8)) {
-            db.add(
-                    "github-copilot",
-                    "oauth",
-                    "{\"access\":\"tid-short\",\"refresh\":\"gho_github\",\"expires\":1}");
+            OmpSignIns.COPILOT.addTo(db);
 
             final Credential credential = extractor.extract(home, "github-copilot").orElseThrow();
 
