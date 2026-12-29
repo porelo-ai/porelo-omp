@@ -42,7 +42,10 @@ class OmpContainerSetupTest {
         // are installed side by side.
         assertThat(paths(files("http://127.0.0.1:9419/api/v1")))
                 .containsExactlyInAnyOrder(
-                        "/home/agent/.omp/agent/models.yml", "/home/agent/.omp/agent/config.yml");
+                        "/home/agent/.omp/agent/models.yml",
+                        "/home/agent/.omp/agent/config.yml",
+                        OmpWake.COMMAND,
+                        OmpWake.EXTENSION);
     }
 
     @Test
@@ -70,7 +73,8 @@ class OmpContainerSetupTest {
 
         // An agent pointed at nothing would otherwise get a models file naming an endpoint that
         // does not exist, which fails later and further away.
-        assertThat(paths(files(""))).containsExactly(OmpConfigFile.PATH);
+        assertThat(paths(files("")))
+                .containsExactly(OmpConfigFile.PATH, OmpWake.COMMAND, OmpWake.EXTENSION);
     }
 
     @Test
@@ -112,7 +116,7 @@ class OmpContainerSetupTest {
                                                         "/workspace",
                                                         "http://127.0.0.1:9419",
                                                         "openrouter"))))
-                .containsExactly(OmpConfigFile.PATH);
+                .containsExactly(OmpConfigFile.PATH, OmpWake.COMMAND, OmpWake.EXTENSION);
     }
 
     private static String settingsAllowing(int subagents) {

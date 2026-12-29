@@ -24,6 +24,7 @@ what it may do in a task, how it is built and updated, and the risks accepted on
 | The task | [omp starts at its prompt: the setup wizard is marked done](#omp-starts-at-its-prompt-the-setup-wizard-is-marked-done) - a wizard opens even with a credential; setupVersion: 3 answers it on 18.18.1 |
 | The task | [Reaching work is checked on the rendered screen, because omp draws its prompt first](#reaching-work-is-checked-on-the-rendered-screen-because-omp-draws-its-prompt-first) - a declared marker, three seconds on screen; the byte stream passes wrongly |
 | The task | [Waiting for a person is read from the header of the question's box](#waiting-for-a-person-is-read-from-the-header-of-the-questions-box) - `╭─ Ask ─` in the last 30 lines, attended only |
+| The task | [A wake line is handed over, never typed](#a-wake-line-is-handed-over-never-typed) - an extension takes it; a person's half-written request stays in the input |
 | The task | [A task that comes back continues its conversation](#a-task-that-comes-back-continues-its-conversation) - `--resume` with the id from the session record |
 | Updates | [Its release cadence is unlike the other two](#its-release-cadence-is-unlike-the-other-two) - many releases to Pi's few, so no rule follows from a shared origin |
 | Updates | [What an update takes, and when](#what-an-update-takes-and-when) - three days old and still the newest, a patch bump, a real model call |
@@ -305,6 +306,24 @@ last rather than that it waits.
 
 **What would change the answer:** a release that draws its questions differently, which the scenario is
 there to catch.
+
+## A wake line is handed over, never typed
+
+Porelo wakes an agent at rest with one fixed line. Typed into the console, that line joined whatever a person had
+half written there, and its Enter sent both. So the definition names `session.wake_command`, which Porelo runs in the
+container as the agent's user, and nothing is typed.
+
+**For Oh My Pi an extension takes it**, `porelo-wake.ts`, and calls `sendUserMessage`. Measured on 19.8.6 at a terminal:
+a turn begins at once, and a two-line draft stays as it was. Only a session with a screen (`hasUI`) looks for a line.
+
+**Only an agent at rest is given the line.** While it works or asks, a sent line would be queued, and Esc puts what is
+queued into the input, before the person's draft: measured, that was the joined text again. So the command fails then,
+and the message waits. The file goes only once the line is seen to start its turn, since sending answers nothing and is
+refused without a word while the history is compacted.
+
+The command lays the line down in a directory only the agent's user can read and waits until it is taken. After 5
+seconds it takes the line back and fails, so Porelo tries again later: a line is not lost, and one left behind does not
+arrive a second time.
 
 ## A task that comes back continues its conversation
 

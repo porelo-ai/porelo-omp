@@ -15,8 +15,8 @@ import org.fuin.porelo.agent.support.ContainerSetupChecks;
  * <p>The models file carries both halves of the wiring: where to send requests, and what to
  * present. Neither can be an environment variable here - omp has no variable for an endpoint, and
  * this agent's broker starts after the container exists, so its environment is already fixed. The
- * settings file beside it goes into every container, brokered or not, and the file of MCP servers
- * into every one whose task may use some.
+ * settings file beside it and the two files Porelo wakes it through go into every container,
+ * brokered or not, and the file of MCP servers into every one whose task may use some.
  */
 public final class OmpContainerSetup implements ContainerSetup {
 
@@ -30,6 +30,8 @@ public final class OmpContainerSetup implements ContainerSetup {
                 ContainerFile.of(
                         OmpConfigFile.PATH,
                         OmpConfigFile.document(context.provider(), context.subagents())));
+        files.add(ContainerFile.of(OmpWake.COMMAND, OmpWake.script()));
+        files.add(ContainerFile.of(OmpWake.EXTENSION, OmpWake.extension()));
         final List<McpServer> servers = CHECKS.mcpServers(context.mcpServers());
         if (!servers.isEmpty()) {
             files.add(OmpMcpFile.of(servers));

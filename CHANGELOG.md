@@ -37,7 +37,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 - The adapter answers Porelo over HTTP in the contract Agent 8.1 from porelo-contracts, no longer over varlink, and both packages require a Porelo that speaks it, `porelo-agent-protocol` 8.
 - The adapter builds against `porelo-wire-adapter` beside `porelo-wire`, since Porelo moved the adapter protocol into an artifact of its own; the package's copyright names both, under Apache-2.0.
-- Both packages depend on Porelo 0.5.1~snapshot.718 or later, the first that speaks Agent 8.1 and so hands a task's MCP servers to the adapter, so the package manager refuses an older Porelo.
+- Both packages depend on Porelo 0.5.2~snapshot.779 or later, the first that speaks Agent 8.2 and so wakes the agent by its command, so the package manager refuses an older Porelo.
 - The adapter installs as `/usr/libexec/porelo/adapters/omp/adapter`, found by Porelo by its describe.
 - Oh My Pi describes its agent service in the contract Agent 8.1, naming every function it answers and the credential kinds it takes (`api-key`, `oauth`, `access-token`), so Porelo calls only supported functions and lends only credentials the adapter accepts.
 - Both packages depend, beside `porelo`, on `porelo-agent-protocol` 8, the major of the Agent contract this adapter describes: Porelo refuses a major it does not speak, older or newer.
@@ -61,6 +61,7 @@ appears as an entry rather than a heading. One sentence per change - `git log` h
 
 ### Fixed
 
+- A message that wakes Oh My Pi no longer joins and sends what a person has half written in its input: the definition's `session.wake_command` hands the line over instead of having it typed.
 - With Oh My Pi 19.4.6 an open question is read as waiting for a person again, and never as at rest, so no wake
   line is typed into it: 19.4.6 draws its question in a box headed `╭─ Ask ─` without key hints, and the rule now
   looks for that header in the last 30 lines.

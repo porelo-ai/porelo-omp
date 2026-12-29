@@ -83,7 +83,7 @@ session:
     # build: about four times the 31 s measured on the leg's machine kind, amd64, on 2026-10-17.
     ready_marker: "📁 /workspace"
     ready_within_seconds: 120
-    # When the agent is at rest at its prompt, for Porelo to type its one wake line into the session
+    # When the agent is at rest at its prompt, for Porelo to hand it its one wake line
     # and only then; never where 'waiting' matches. Read from the last 20 lines of the screen, plain. Measured
     # on the VM at a terminal: at rest its status line starts "π > ", and while it works a spinner and the
     # turn's time stand there instead ("⠋ 59s > ◉ …"); "📁 /workspace" is in it either way, so the shell left when omp
@@ -92,6 +92,9 @@ session:
     at_rest:
         shows: ["π > ", "📁 /workspace"]
         lacks: ["╭─ Ask ─"]
+    # How Porelo hands it the wake line instead of typing it, so what a person has half written in the input
+    # stays there: {line} is one argument, exit 0 means the extension took it.
+    wake_command: ["/bin/sh", "/home/agent/.omp/agent/porelo-wake-line", "{line}"]
     # What waiting for a person looks like on the attached screen, for Porelo to read. 19.4.6's ask
     # tool draws a box headed "╭─ Ask ─", the question, its choices and "Submit", with the working
     # line and the status line below it; it shows no key hints. Measured on the VM: with a one-line
