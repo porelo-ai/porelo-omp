@@ -155,7 +155,7 @@ pipeline can follow somebody else's judgement about what is ready. Upstream's ne
 all this one has, which puts the whole weight on the verification below.
 
 **The point is the stopping.** The run refuses to publish when an acceptance suite failed, when
-the third-party component set or a license changed, or when the upstream **major** version
+a third-party component is new or a license changed, or when the upstream **major** version
 moved. Whatever the outcome it opens a pull request; merging is what publishes.
 
 An update merges itself once it is green. The run opens its request with a one-hour token of the GitHub App

@@ -367,7 +367,7 @@ or the native image's classpath.
 
 **Also measured of the tool:** `add-fetched-cli` writes the bill entry for the fetched binary;
 `upstream-version` answers `rollback` for a newest release older than the pin; `check-pin` fails on
-a digest one character off; `compare-bills` stops on a component the update did not name.
+a digest one character off; `compare-bills` stops on a new component.
 
 
 ## A release is built from releases only

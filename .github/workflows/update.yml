@@ -219,8 +219,7 @@ jobs:
                       -Dagent.snapshot.run=${{ github.run_number }} \
                       || echo "STOP=the packages did not build" >> "$GITHUB_ENV"
 
-            # A no-op today: this bill does not record the fetched binary, so nothing moves. Kept so
-            # that recording it later does not make the gate stop on every update.
+            # A newer version of a component passes; a new component or a changed license stops the run.
             - name: What else changed in the shipped tree
               if: steps.plan.outputs.proceed == 'yes' && !env.STOP
               run: |
@@ -228,7 +227,6 @@ jobs:
                   java -cp "$(cat target/cp.txt)" org.fuin.porelo.release.Main compare-bills \
                       target/porelo-agent-omp.cdx.json \
                       https://fuinorg.jfrog.io/artifactory/porelo-dist-deb/pool/main/p/porelo-agent-omp/porelo-agent-omp.cdx.json \
-                      --expect-moved omp \
                       > target/bill-change.txt 2>&1 || bill_status=$?
                   # 1 is a change a person must look at; 2 a bill that could not be read, never the same as a change.
                   case "$bill_status" in

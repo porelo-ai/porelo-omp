@@ -648,7 +648,7 @@
                                         <argument>add-fetched-cli</argument>
                                         <argument>${project.build.directory}/${project.artifactId}.cdx.json</argument>
                                         <argument>${project.build.outputDirectory}/agent/omp.yaml</argument>
-                                        <!-- The name compare-bills is told to expect moving. -->
+                                        <!-- The name the bill gives the fetched binary. -->
                                         <argument>omp</argument>
                                     </arguments>
                                 </configuration>
