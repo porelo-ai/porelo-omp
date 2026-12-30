@@ -15,7 +15,7 @@
 
     <groupId>org.fuin.porelo</groupId>
     <artifactId>porelo-agent-omp</artifactId>
-    <version>0.5.10-SNAPSHOT</version>
+    <version>0.5.11-SNAPSHOT</version>
     <name>Porelo Agent Oh My Pi</name>
     <description>Porelo agent for Oh My Pi</description>
 
@@ -48,12 +48,12 @@
         <!-- The Oh My Pi version this package installs. Filtered into omp.yaml and carried in
              the package description, so 'dpkg -s' and 'rpm -qi' answer it. Bumping it means the
              new digests from that release's SHA256SUMS.txt. Not part of the package version. -->
-        <agent.cli.version>19.8.6</agent.cli.version>
+        <agent.cli.version>19.8.14</agent.cli.version>
 
         <!-- The digest of each architecture's build of that version. The profiles cli-amd64 and
              cli-aarch64 name the one the definition is filled with. -->
-        <agent.cli.linux-x64.sha256>db61442cb892ff15771242432255121a56adc16f8204dbe0f4fd8dc042e36d14</agent.cli.linux-x64.sha256>
-        <agent.cli.linux-arm64.sha256>f10129bb10f23627e532d045ea83163c5e6d02ed6d9c2579377f43488cc2f1db</agent.cli.linux-arm64.sha256>
+        <agent.cli.linux-x64.sha256>91383cac9bee60ff5c4c8434a4121766828c4b1e2639c5ef4e0a85637c6a725a</agent.cli.linux-x64.sha256>
+        <agent.cli.linux-arm64.sha256>443d295404a20375635343310c8d74aa1edb95f807e10b70ff26416da48a2432</agent.cli.linux-arm64.sha256>
 
         <!-- The reader of Oh My Pi's sign-in database; Apache-2.0, SQLite itself public domain. -->
         <sqlite-jdbc.version>3.49.1.0</sqlite-jdbc.version>
