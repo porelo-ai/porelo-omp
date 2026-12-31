@@ -245,8 +245,8 @@ Keep omp up to date".
 tombstone. One finding per provider with a live row, in Porelo's order (`anthropic`, `openai`, `google`,
 `github-copilot`, `openrouter`, then the rest), each with the path, provider and kind, never a value: `api_key` is an API
 key, `oauth` a subscription, except OpenRouter's, which ends in a key. A row is importable when Porelo has the provider and
-can take its shape; not a Copilot row with `enterpriseUrl`, nor one whose refresh token is a remote broker's
-`__remote__`. Of several live rows of a provider, the first by id, as Oh My Pi lists them. A readable database without a
+can read its shape; not a Copilot row with `enterpriseUrl`, nor one whose refresh token is a remote broker's
+`__remote__`. Of the importable rows Porelo's import takes only the keys. Of several live rows of a provider, the first by id, as Oh My Pi lists them. A readable database without a
 live row is "not signed in". No such file is no finding; a directory it may not look into, a file that is no SQLite
 database, or a schema version other than the pinned package's is a sign-in "cannot say", and an import refuses it.
 
@@ -262,8 +262,7 @@ read in `packages/ai/src/auth/sqlite-credential-store.ts` and in a database 18.1
 findings "cannot say" until the reader knows the new version. What the extractor sends is read in the same release:
 Copilot's GitHub token is the row's `refresh`; Anthropic renews at `https://api.anthropic.com/v1/oauth/token` with the
 client `9d1c250a-e61b-44d9-88ed-5944d1962f5e` (kept there in base64), from
-`packages/catalog/src/compat/rules/auth/anthropic.kdl`. Once imported, Porelo and Oh My Pi hold one Anthropic grant,
-and the first to renew may end the other's; Pi's import has the same exposure.
+`packages/catalog/src/compat/rules/auth/anthropic.kdl`.
 
 **Only the binary shows the library loads.** SQLite comes as a JNI library the reader loads at run time, which the
 linkage check of the binary's `NEEDED` does not see. `NativeDatabaseCheck` starts the built binary as Porelo does and

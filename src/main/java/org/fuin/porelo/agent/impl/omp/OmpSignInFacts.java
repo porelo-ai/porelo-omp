@@ -42,13 +42,13 @@ record OmpSignInFacts(
     private static final String COPILOT = "github-copilot";
 
     /**
-     * Returns the facts of each finding that is a sign-in an import can take, in the findings'
-     * order. A sign-in it cannot take, such as one a remote broker holds, has none.
+     * Returns the facts of each finding that is a sign-in the extractor reads, in the findings'
+     * order. A sign-in it does not read, such as one a remote broker holds, has none.
      *
      * @param findings What {@link OmpFindings} found in the directory.
      * @param configDirectory Oh My Pi's config directory.
      * @param limits The factors; the wait for the database's lock follows {@code machines}.
-     * @return The facts, one per sign-in that can be carried.
+     * @return The facts, one per sign-in the extractor reads.
      */
     static List<OmpSignInFacts> of(
             final List<Finding> findings, final Path configDirectory, final LimitFactors limits) {

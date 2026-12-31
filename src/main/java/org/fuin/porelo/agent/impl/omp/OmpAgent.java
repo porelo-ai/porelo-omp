@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The endpoint and the token go into the models file omp reads at start-up, because it has no
  * variable for either; its JSON events provide readable lines and tool calls; and what it finds of
- * itself on the host, and the sign-in an import takes, are read from its database. The usage of a
+ * itself on the host, and the sign-in its extractor reads, come from its database. The usage of a
  * run is read from the provider's answers its proxy saw. Everything else is {@code omp.yaml}. Its
  * describe names every function this class answers; a function not named there is never called by
  * Porelo.
@@ -119,7 +119,8 @@ public final class OmpAgent extends YamlAgent {
     }
 
     /**
-     * Takes a sign-in out of Oh My Pi's database, for {@code porelo vault import}.
+     * Takes a sign-in out of Oh My Pi's database, for {@code porelo vault import}, which keeps a
+     * key and refuses a subscription.
      *
      * @return Extractor reading the database read-only.
      */

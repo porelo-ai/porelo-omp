@@ -24,12 +24,14 @@ this adapter describes: Porelo refuses a major it does not speak, older or newer
 - **Withdrawing it:** on GitHub under Settings → Applications → Authorized OAuth Apps.
 - **Oh My Pi's other `/login` services are not brokered.**
 
-## Importing a sign-in
+## Importing an API key
 
-- **`porelo vault import omp --provider <provider>` copies what Oh My Pi holds for one provider** as that
-  provider's record: `api-key`, `oauth` for Anthropic, `access-token` for GitHub Copilot, a sign-in with its end.
-- **Porelo never renews an import:** the copy shares its refresh token with Oh My Pi's own sign-in, which a
-  renewal would end, so the record keeps neither that token nor the renewal client. Import again once it ends.
+- **`porelo vault import omp --provider <provider>` copies the API key Oh My Pi holds for one provider** as that
+  provider's `api-key` record; the key an OpenRouter sign-in ends in is one too.
+- **An Anthropic subscription or a GitHub Copilot sign-in is not copied:** it stays Oh My Pi's own session, and a copy
+  of it could not be renewed. The import stores nothing and names the way to sign in.
+- **For GitHub Copilot** that is `porelo vault authorize github-copilot`; **for Anthropic** the login of an installed
+  agent that signs in to it, such as `porelo vault login claude`. The record is the provider's, so Oh My Pi uses it too.
 
 ## Models
 

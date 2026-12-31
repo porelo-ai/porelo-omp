@@ -14,7 +14,8 @@ import org.fuin.porelo.wire.LimitFactors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Takes a sign-in out of Oh My Pi's database, one {@link OmpFindings} says an import can take.
+ * Takes a sign-in out of Oh My Pi's database, one {@link OmpFindings} calls importable. Porelo's
+ * import then takes a key and refuses a subscription.
  *
  * <p>Of several live rows of one provider, the first by id, the one Oh My Pi uses first. What each
  * provider's row holds is read in 18.18.1: an API key is {@code key}; Copilot's GitHub token is
